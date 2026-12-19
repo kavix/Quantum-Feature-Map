@@ -1,0 +1,6 @@
+qiskit==2.6.3
+qiskit-aer
+qiskit-machine-learning==0.9.1
+scikit-learn
+matplotlib
+pylatexenc

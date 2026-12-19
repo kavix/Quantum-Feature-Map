@@ -1,0 +1,110 @@
+[
+ {
+  "map": "Z_r1",
+  "pair": 0,
+  "depth": 7,
+  "cx": 0,
+  "ideal": 1.0,
+  "noisy_sim": 0.989,
+  "err": 0.011
+ },
+ {
+  "map": "Z_r1",
+  "pair": 1,
+  "depth": 7,
+  "cx": 0,
+  "ideal": 0.724,
+  "noisy_sim": 0.728,
+  "err": 0.003
+ },
+ {
+  "map": "Z_r1",
+  "pair": 2,
+  "depth": 7,
+  "cx": 0,
+  "ideal": 0.033,
+  "noisy_sim": 0.028,
+  "err": 0.005
+ },
+ {
+  "map": "Z_r1",
+  "pair": 3,
+  "depth": 7,
+  "cx": 0,
+  "ideal": 0.067,
+  "noisy_sim": 0.059,
+  "err": 0.008
+ },
+ {
+  "map": "ZZ_r1_linear",
+  "pair": 0,
+  "depth": 13,
+  "cx": 4,
+  "ideal": 1.0,
+  "noisy_sim": 0.917,
+  "err": 0.083
+ },
+ {
+  "map": "ZZ_r1_linear",
+  "pair": 1,
+  "depth": 13,
+  "cx": 4,
+  "ideal": 0.051,
+  "noisy_sim": 0.076,
+  "err": 0.025
+ },
+ {
+  "map": "ZZ_r1_linear",
+  "pair": 2,
+  "depth": 13,
+  "cx": 4,
+  "ideal": 0.351,
+  "noisy_sim": 0.308,
+  "err": 0.044
+ },
+ {
+  "map": "ZZ_r1_linear",
+  "pair": 3,
+  "depth": 13,
+  "cx": 4,
+  "ideal": 0.226,
+  "noisy_sim": 0.21,
+  "err": 0.016
+ },
+ {
+  "map": "ZZ_r2_linear",
+  "pair": 0,
+  "depth": 25,
+  "cx": 8,
+  "ideal": 1.0,
+  "noisy_sim": 0.799,
+  "err": 0.201
+ },
+ {
+  "map": "ZZ_r2_linear",
+  "pair": 1,
+  "depth": 25,
+  "cx": 8,
+  "ideal": 0.244,
+  "noisy_sim": 0.254,
+  "err": 0.01
+ },
+ {
+  "map": "ZZ_r2_linear",
+  "pair": 2,
+  "depth": 25,
+  "cx": 8,
+  "ideal": 0.263,
+  "noisy_sim": 0.237,
+  "err": 0.026
+ },
+ {
+  "map": "ZZ_r2_linear",
+  "pair": 3,
+  "depth": 25,
+  "cx": 8,
+  "ideal": 0.32,
+  "noisy_sim": 0.339,
+  "err": 0.019
+ }
+]

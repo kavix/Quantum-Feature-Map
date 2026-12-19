@@ -1,0 +1,156 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{times}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{amsmath, amssymb}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{enumitem}
+\usepackage{array}
+\setstretch{1.15}
+\setlength{\parindent}{0.5in}
+\setlength{\parskip}{6pt}
+\usepackage{titlesec}
+\titleformat{\section}{\fontsize{16}{18}\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\fontsize{14}{16}\bfseries}{\thesubsection}{1em}{}
+
+\begin{document}
+\begin{titlepage}
+\begin{center}
+\vspace*{1cm}
+{\Large \textbf{Comparing ZFeatureMap and ZZFeatureMap Quantum Encodings: Circuit Depth, Kernel Properties and Hardware Feasibility on a 2-Qubit SpinQ Device}}\\[1.5cm]
+\IfFileExists{university_logo.png}{\includegraphics[width=4cm]{university_logo.png}\\[2cm]}{\vspace{4cm}}
+{\large \textbf{Student Name(s)}}\\[0.3cm]
+Name 1 and Registration Number\\
+Name 2 and Registration Number \\
+Name 3 and Registration Number\\[0.8cm]
+Centre for Mathematical Modelling\\
+Department of Mathematics\\
+University of Colombo\\[1cm]
+Submitted as part of the requirements for the\\
+Certificate Course in Quantum Computing\\[1.5cm]
+\textbf{Submission Date:} DD Month YYYY
+\vfill
+\end{center}
+\end{titlepage}
+
+\section*{Abstract}
+Quantum kernel methods encode classical data into quantum states using a feature map, and the choice of map controls both expressiveness and circuit cost. This project implements Qiskit's \texttt{ZFeatureMap} and \texttt{ZZFeatureMap} on two qubits and compares their circuit depth, gate counts, kernel structure and classification accuracy for repetitions $r=1,2,3$. Three small two-feature datasets are used: Iris (versicolor vs.\ virginica), Breast Cancer Wisconsin reduced by PCA, and synthetic moons. Kernels are computed exactly on a statevector simulator and used in a support vector machine, with a classical RBF-SVM as baseline. Selected kernel circuits are built with the compute--uncompute method, exported as OpenQASM, and prepared for execution on a 2-qubit SpinQ device, with a depolarising-noise simulation used as a preview. Results show that the ZZ map is about twice as deep as the Z map at equal $r$ as written and introduces two-qubit gates, yet it does not improve accuracy on these datasets, and accuracy generally falls as $r$ grows. The single-repetition Z map is the best trade-off between expressiveness and hardware feasibility on a noisy 2-qubit machine.
+
+\section{Introduction}
+Quantum machine learning often starts by mapping a classical vector $\mathbf{x}$ to a quantum state $|\phi(\mathbf{x})\rangle = U_{\Phi(\mathbf{x})}|0\rangle^{\otimes n}$. The circuit $U_{\Phi}$ is called a feature map, and the inner product $K(\mathbf{x},\mathbf{x}')=|\langle\phi(\mathbf{x})|\phi(\mathbf{x}')\rangle|^2$ defines a quantum kernel that can be used in classical algorithms such as the SVM. A richer map may separate classes better, but deeper circuits with more two-qubit gates accumulate more noise on real devices.
+
+The objectives of this project are: (i) implement \texttt{ZFeatureMap} and \texttt{ZZFeatureMap} in Qiskit; (ii) compare their depth, gate counts and encoding properties on small datasets; (iii) test selected circuits on a 2-qubit SpinQ computer; and (iv) study the trade-off between model complexity and hardware feasibility.
+
+\section{Background and Related Work}
+\subsection{Feature maps}
+With one qubit per feature, \texttt{ZFeatureMap} applies a Hadamard and a phase rotation $P(2x_i)$ on each qubit and repeats this $r$ times. It produces only product states, so there is no entanglement between features (Fig.~\ref{fig:z}). \texttt{ZZFeatureMap} adds, after each layer, a two-qubit interaction $P\big(2(\pi-x_i)(\pi-x_j)\big)$ between qubit pairs, implemented with two CNOT gates (Fig.~\ref{fig:zz}). This entangles the qubits and gives a feature that is non-linear in the data. Havl\'i\v{c}ek et al.\ proposed this type of map and argued that it is hard to simulate classically for larger qubit counts~\cite{havlicek}; later work showed that more expressive encodings do not always improve learning because kernel values can concentrate~\cite{huang}. Qiskit implements both maps~\cite{qiskit}.
+
+\subsection{Quantum kernels and the compute--uncompute test}
+On hardware, $K(\mathbf{x},\mathbf{x}')$ is estimated by running $U_\Phi(\mathbf{x}')^\dagger U_\Phi(\mathbf{x})|0\rangle$ and measuring the probability of the all-zero outcome. This circuit has twice the depth of the feature map, which makes depth especially important.
+
+\section{Experimental Setup and Methodology}
+\textbf{Software.} Python, Qiskit 2.x, Qiskit Aer, qiskit-machine-learning and scikit-learn. Exact kernels used \texttt{Statevector}; hardware-style circuits used \texttt{AerSimulator} with 1024 shots.
+
+\textbf{Datasets.} All use exactly two features because the SpinQ device has two qubits: Iris classes 1 and 2 using petal length and width (50 samples); Breast Cancer Wisconsin reduced to two PCA components (50 samples); and \texttt{make\_moons} with noise 0.15 (50 samples). Features are scaled to $[0,\pi]$ and used as rotation angles.
+
+\textbf{Circuits.} $r\in\{1,2,3\}$ for both maps; \texttt{ZZFeatureMap} used linear entanglement (identical to full for two qubits). Circuits were decomposed to the basis $\{R_x,R_y,R_z,\mathrm{CX}\}$ at optimisation level 0 (``as written'') and 3 (``optimised''). \emph{This basis is an assumption and should be checked against the gate set of the SpinQ device.}
+
+\textbf{Classification.} An SVM with the precomputed quantum kernel, 70/30 stratified splits repeated over five random seeds, compared with an RBF-SVM. Kernel--target alignment $A=\langle K,yy^T\rangle/(\|K\|\|yy^T\|)$ with $y\in\{\pm1\}$ measures how well the kernel matches the labels.
+
+\textbf{Hardware procedure.} For four sample pairs from Iris (one identical, two same-class, one different-class), compute--uncompute circuits for \texttt{Z\_r1}, \texttt{ZZ\_r1} and \texttt{ZZ\_r2} were exported to OpenQASM and are run on the SpinQ desktop software with 1024 shots. Before hardware results were available, a depolarising noise model (error 0.2\% per single-qubit gate, 3\% per CNOT; assumed values) was simulated as a preview.
+
+\section{Results and Analysis}
+\subsection{Circuit cost}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{z_r1.png}
+\caption{\texttt{ZFeatureMap} ($r=1$): only single-qubit gates, no entanglement.}
+\label{fig:z}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{zz_r1.png}
+\caption{\texttt{ZZFeatureMap} ($r=1$): the CX--$P$--CX block entangles the qubits.}
+\label{fig:zz}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Depth and gate counts after decomposition to $\{R_x,R_y,R_z,\mathrm{CX}\}$ (as written / optimised).}
+\label{tab:depth}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Map} & \textbf{Depth} & \textbf{Total gates} & \textbf{CX} \\ \hline
+Z, $r=1$ & 3 / 2 & 6 / 4 & 0 / 0 \\ \hline
+ZZ, $r=1$ & 6 / 5 & 9 / 7 & 2 / 2 \\ \hline
+Z, $r=2$ & 6 / 2 & 12 / 4 & 0 / 0 \\ \hline
+ZZ, $r=2$ & 12 / 9 & 18 / 13 & 4 / 2 \\ \hline
+Z, $r=3$ & 9 / 3 & 18 / 6 & 0 / 0 \\ \hline
+ZZ, $r=3$ & 18 / 15 & 27 / 23 & 6 / 3 \\ \hline
+\end{tabular}
+\end{table}
+Table~\ref{tab:depth} shows that depth grows linearly with $r$ as written. The ZZ map is twice as deep as Z at the same $r$ and is the only one with CX gates, the dominant error source on most devices. Optimisation merges consecutive single-qubit gates, so Z at $r=2$ collapses to depth 2; the ZZ map cannot be reduced as much because of its entangling blocks.
+
+\subsection{Classification and kernel structure}
+\begin{table}[H]
+\centering
+\caption{Test accuracy (mean $\pm$ std over 5 splits) with the exact quantum kernel.}
+\label{tab:acc}
+\small
+\begin{tabular}{|l|c|c|c|c|c|c|c|}
+\hline
+\textbf{Dataset} & \textbf{RBF} & \textbf{Z1} & \textbf{ZZ1} & \textbf{Z2} & \textbf{ZZ2} & \textbf{Z3} & \textbf{ZZ3} \\ \hline
+Iris & .96$\pm$.03 & .95$\pm$.03 & .83$\pm$.09 & .69$\pm$.11 & .83$\pm$.07 & .68$\pm$.05 & .57$\pm$.12 \\ \hline
+Breast cancer & .96$\pm$.05 & .93$\pm$.04 & .79$\pm$.08 & .93$\pm$.06 & .79$\pm$.08 & .88$\pm$.05 & .73$\pm$.07 \\ \hline
+Moons & .91$\pm$.07 & .79$\pm$.11 & .81$\pm$.10 & .77$\pm$.07 & .81$\pm$.12 & .75$\pm$.08 & .76$\pm$.08 \\ \hline
+\end{tabular}
+\end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{kernels.png}
+\caption{Kernel matrices (rows: Iris, Breast cancer, Moons; columns: feature maps). Samples are sorted by class, so a block structure indicates a good kernel.}
+\label{fig:kernels}
+\end{figure}
+As shown in Table~\ref{tab:acc}, \texttt{Z\_r1} is within one percentage point of the classical RBF-SVM on Iris and three points on Breast Cancer. The ZZ map does not beat the best Z map on Iris or Breast Cancer and is only comparable on moons, although it is better than Z at $r=2$ on Iris. Accuracy tends to fall as $r$ increases, and the kernel matrices in Fig.~\ref{fig:kernels} become more uniformly low off the diagonal at $r=3$, which means the states are spread out and hard to compare, consistent with kernel concentration~\cite{huang}. Kernel--target alignment is highest for \texttt{Z\_r1} on Iris (0.42) and drops to below 0.1 for the deepest maps, so the scaling to $[0,\pi]$ and the bandwidth are important and should be tuned in future work.
+
+\subsection{Noise preview and SpinQ comparison}
+\begin{table}[H]
+\centering
+\caption{Compute--uncompute kernel value $K=P(00)$ for Iris pairs: exact vs.\ noisy simulation vs.\ SpinQ. Pair 0 is identical (ideal $K=1$).}
+\label{tab:hw}
+\small
+\begin{tabular}{|l|c|c|c|c|c|c|c|}
+\hline
+\textbf{Map} & \textbf{Depth} & \textbf{CX} & \textbf{Pair} & \textbf{Ideal} & \textbf{Noisy sim} & \textbf{SpinQ} & \textbf{$|$err$|$ (sim)} \\ \hline
+Z, $r=1$ & 7 & 0 & 0 & 1.000 & 0.989 & TBD & 0.011 \\ \hline
+Z, $r=1$ & 7 & 0 & 1 & 0.724 & 0.728 & TBD & 0.003 \\ \hline
+ZZ, $r=1$ & 13 & 4 & 0 & 1.000 & 0.917 & TBD & 0.083 \\ \hline
+ZZ, $r=1$ & 13 & 4 & 1 & 0.051 & 0.076 & TBD & 0.025 \\ \hline
+ZZ, $r=2$ & 25 & 8 & 0 & 1.000 & 0.799 & TBD & 0.201 \\ \hline
+ZZ, $r=2$ & 25 & 8 & 3 & 0.320 & 0.339 & TBD & 0.019 \\ \hline
+\end{tabular}
+\end{table}
+Table~\ref{tab:hw} shows that the noise-induced error in the identical-pair test, where the ideal answer is exactly 1, rises from 0.011 (Z, $r=1$) to 0.083 (ZZ, $r=1$) and 0.201 (ZZ, $r=2$) as CX count and depth increase. The SpinQ column is to be filled with measured counts from the device (\texttt{TBD}).
+
+\section{Discussion}
+\begin{itemize}
+\item \textbf{Theory vs.\ results.} Cost scaling matches expectations: depth is linear in $r$, and only ZZ uses entangling gates. Higher expressiveness did not translate into higher accuracy here, which agrees with reports that deeper maps can hurt kernel methods~\cite{huang}.
+\item \textbf{Qiskit vs.\ SpinQ.} The simulator gives ideal probabilities; the device will differ because of gate errors, decoherence and readout error. The noise preview predicts the largest deviations for the deepest circuits. \textit{(Update with measured differences.)}
+\item \textbf{Two-qubit limit.} Only two features can be encoded, so higher-dimensional data must be compressed (PCA), which discards information and may dominate the result more than the encoding.
+\item \textbf{Challenges.} Matching the SpinQ native gate set, keeping circuits shallow, and the small sample size (50 per dataset), which gives wide error bars.
+\end{itemize}
+
+\section{Conclusion}
+\texttt{ZFeatureMap} with one repetition is the shallowest circuit (depth 2--3), needs no CX gates, and nearly matches a classical RBF-SVM on Iris and Breast Cancer. \texttt{ZZFeatureMap} adds entanglement at about twice the depth and no accuracy gain over the best Z map on these datasets. On a noisy 2-qubit device the Z map at $r=1$ therefore gives the best balance of complexity and feasibility. Limitations are the small datasets, two features only, and assumed noise parameters. Future work: tune feature scaling, test other entanglement patterns or custom maps, and include measured SpinQ results for all pairs.
+
+\begin{thebibliography}{99}
+\bibitem{nielsen} M. A. Nielsen and I. L. Chuang, \textit{Quantum Computation and Quantum Information}, Cambridge University Press, 2010.
+\bibitem{qiskit} Qiskit Documentation, ``Qiskit: An open-source framework for quantum computing,'' Available: \url{https://docs.quantum.ibm.com/}
+\bibitem{havlicek} V. Havl\'i\v{c}ek \textit{et al.}, ``Supervised learning with quantum-enhanced feature spaces,'' \textit{Nature}, vol. 567, pp. 209--212, 2019.
+\bibitem{huang} H.-Y. Huang \textit{et al.}, ``Power of data in quantum machine learning,'' \textit{Nature Communications}, vol. 12, 2631, 2021.
+\end{thebibliography}
+\end{document}
