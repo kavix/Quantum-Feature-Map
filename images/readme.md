@@ -1,6 +1,12 @@
 ## pics that got from nmr qc
 
-Lab photos grouped by SpinQ experiment.
+Lab photos grouped by SpinQ experiment. Files are JPEG so they can be viewed on GitHub.
+
+Convert any new HEIC photos one by one with:
+
+```bash
+python scripts/convert_images.py --replace --root images
+```
 
 | Folder | Experiment | Photos |
 |---|---|---|
